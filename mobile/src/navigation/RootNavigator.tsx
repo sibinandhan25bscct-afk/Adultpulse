@@ -5,13 +5,16 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { isSupabaseConfigured } from '../config/env';
 import { getCurrentProfile } from '../services/profile';
+import { AdminDashboardScreen } from '../screens/AdminDashboardScreen';
 import { AuthScreen } from '../screens/AuthScreen';
-import { DashboardScreen } from '../screens/DashboardScreen';
+import { LearnerDashboardScreen } from '../screens/LearnerDashboardScreen';
 import { OnboardingScreen } from '../screens/OnboardingScreen';
 import { SplashScreen } from '../screens/SplashScreen';
 import { WelcomeScreen } from '../screens/WelcomeScreen';
 import { supabase } from '../services/supabase';
 import { palette } from '../theme/tokens';
+import type { UserProfile } from '../types/profile';
+import { TrainerDashboardScreen } from '../screens/TrainerDashboardScreen';
 
 export type RootStackParamList = {
   Splash: undefined;
@@ -29,6 +32,7 @@ export function RootNavigator() {
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [flow, setFlow] = useState<'welcome' | 'onboarding' | 'auth'>('auth');
   const [profileReady, setProfileReady] = useState(false);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -48,7 +52,8 @@ export function RootNavigator() {
       if (active) {
         setIsAuthenticated(!error && Boolean(data.session));
         if (data.session) {
-          await getCurrentProfile();
+          const currentProfile = await getCurrentProfile();
+          setProfile(currentProfile);
         }
         setProfileReady(true);
         if (!data.session) {
@@ -67,6 +72,7 @@ export function RootNavigator() {
       if (active) {
         setIsAuthenticated(Boolean(session));
         setProfileReady(Boolean(session));
+        if (!session) setProfile(null);
       }
     });
 
@@ -76,7 +82,14 @@ export function RootNavigator() {
     };
   }, []);
 
-  if (!isReady || (isAuthenticated && !profileReady)) {
+  async function signOut() {
+    await supabase.auth.signOut();
+    setProfile(null);
+    setProfileReady(false);
+    setIsAuthenticated(false);
+  }
+
+  if (!isReady || (isAuthenticated && (!profileReady || !profile))) {
     return <SplashScreen />;
   }
 
@@ -90,18 +103,19 @@ export function RootNavigator() {
           contentStyle: { backgroundColor: palette.background },
         }}
       >
-        {isAuthenticated ? (
+        {isAuthenticated && profile ? (
           <Stack.Screen
             name="Dashboard"
             options={{ title: 'AdultPulse', headerBackVisible: false }}
           >
             {() => (
-              <DashboardScreen
-                onSignOut={async () => {
-                  await supabase.auth.signOut();
-                  setIsAuthenticated(false);
-                }}
-              />
+              profile.role === 'admin' ? (
+                <AdminDashboardScreen profile={profile} onSignOut={signOut} />
+              ) : profile.role === 'trainer' ? (
+                <TrainerDashboardScreen profile={profile} onSignOut={signOut} />
+              ) : (
+                <LearnerDashboardScreen profile={profile} onSignOut={signOut} />
+              )
             )}
           </Stack.Screen>
         ) : (

@@ -50,6 +50,13 @@ password visibility controls, and clear error feedback. Logout clears the
 Supabase session and returns the user to authentication. Dashboard content is
 selected from the secure profile role: administrator, trainer, or learner.
 
+## Role-based dashboards
+
+The root navigator loads the authenticated user's profile and only renders the
+matching administrator, trainer, or learner dashboard. Administrator live
+statistics subscribe to profile changes through Supabase Realtime. The database
+row-level security policies remain the final permission boundary.
+
 ## Setup
 
 ```powershell
