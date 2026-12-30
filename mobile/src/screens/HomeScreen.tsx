@@ -1,8 +1,14 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { AppButton } from '../components/AppButton';
+import { AppCard } from '../components/AppCard';
+import { AppInput } from '../components/AppInput';
+import { LoadingState } from '../components/LoadingState';
+import { ScreenHeader } from '../components/ScreenHeader';
 import { isSupabaseConfigured } from '../config/env';
 import { supabase } from '../services/supabase';
+import { palette, spacing, typography } from '../theme/tokens';
 
 type ConnectionState = 'checking' | 'connected' | 'unconfigured' | 'error';
 
@@ -25,48 +31,75 @@ export function HomeScreen() {
   }, []);
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>AdultPulse</Text>
-      <Text style={styles.subtitle}>React Native + Expo + TypeScript</Text>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+    >
+      <ScreenHeader
+        title="AdultPulse"
+        subtitle="A consistent, accessible foundation for the mobile experience."
+      />
 
-      {connectionState === 'checking' && <ActivityIndicator />}
-      {connectionState === 'connected' && (
-        <Text style={styles.status}>Supabase connected</Text>
-      )}
-      {connectionState === 'unconfigured' && (
-        <Text style={styles.status}>
-          Supabase is not configured. Add mobile/.env from .env.example.
-        </Text>
-      )}
-      {connectionState === 'error' && (
-        <Text style={styles.status}>Unable to reach Supabase</Text>
-      )}
-    </View>
+      <AppCard title="System status">
+        {connectionState === 'checking' && (
+          <LoadingState label="Checking Supabase..." />
+        )}
+        {connectionState === 'connected' && (
+          <Text style={styles.success}>Supabase connected</Text>
+        )}
+        {connectionState === 'unconfigured' && (
+          <Text style={styles.status}>
+            Supabase is not configured. Add mobile/.env from .env.example.
+          </Text>
+        )}
+        {connectionState === 'error' && (
+          <Text style={styles.error}>Unable to reach Supabase</Text>
+        )}
+      </AppCard>
+
+      <AppCard title="Interface components">
+        <AppInput
+          nativeID="example-input"
+          label="Example input"
+          placeholder="Enter text"
+          hint="Reusable input with labels, hints, and accessible focus states."
+        />
+        <View style={styles.actions}>
+          <AppButton label="Primary action" onPress={() => undefined} />
+          <AppButton
+            label="Secondary action"
+            variant="secondary"
+            onPress={() => undefined}
+          />
+        </View>
+      </AppCard>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: palette.background,
   },
-  title: {
-    fontSize: 32,
-    fontWeight: '700',
-    color: '#6D28D9',
+  content: {
+    padding: spacing.lg,
+    gap: spacing.lg,
   },
-  subtitle: {
-    marginTop: 8,
-    marginBottom: 24,
-    fontSize: 16,
-    color: '#4B5563',
+  actions: {
+    gap: spacing.md,
   },
   status: {
-    marginTop: 8,
-    textAlign: 'center',
-    color: '#374151',
+    ...typography.body,
+    color: palette.textMuted,
+  },
+  success: {
+    ...typography.body,
+    color: palette.success,
+  },
+  error: {
+    ...typography.body,
+    color: palette.error,
   },
 });

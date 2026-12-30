@@ -9,7 +9,20 @@ Expo React Native app for Android and iOS, written in TypeScript.
 - `src/screens` - application screens
 - `src/services` - external service clients
 - `src/config` - environment and runtime configuration
+- `src/theme` - colors, typography, spacing, radius, shadows, and shared styles
 - `assets` - application icons and images
+
+## Design system
+
+The UI uses shared tokens and reusable components:
+
+- `AppButton` for primary and secondary actions
+- `AppInput` for labeled, hinted, and error states
+- `AppCard` for grouped content
+- `ScreenHeader` for consistent page headings
+- `LoadingState` for accessible loading feedback
+
+Use the tokens and components rather than hard-coded colors or spacing.
 
 ## Setup
 
