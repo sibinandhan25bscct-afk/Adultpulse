@@ -88,6 +88,12 @@ Authorized trainers and administrators can record reading, writing, and basic-
 skills scores with an assessment date and notes. Previous learner assessments
 are loaded from Supabase and learners can read their own results.
 
+## Learning progress
+
+Learners can view progress from authorized assessment scores and activity
+records. Progress indicators show latest assessment scores, overall average,
+activity completion rate, and recent activity.
+
 ## Learning centre management
 
 Administrators can create, edit, and view learning centres, including centre
