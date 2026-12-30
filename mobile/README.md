@@ -56,6 +56,13 @@ Administrators and trainers can add, view, edit, search, and filter learner
 profiles. Learner records are stored in Supabase and protected by row-level
 security; learner users can only read their matching learner record.
 
+## Trainer management
+
+Administrator accounts can add, view, update, and deactivate trainer assignments.
+Each assignment stores centre, learner responsibilities, assigned learner IDs,
+and active/inactive status. The trainer assignment table is protected by
+admin-only row-level security.
+
 ## Role-based dashboards
 
 The root navigator loads the authenticated user's profile and only renders the

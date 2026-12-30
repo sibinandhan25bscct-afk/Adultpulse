@@ -8,6 +8,7 @@ import { supabase } from '../services/supabase';
 import { palette, spacing, typography } from '../theme/tokens';
 import type { UserProfile } from '../types/profile';
 import { LearnerManagementScreen } from './LearnerManagementScreen';
+import { TrainerManagementScreen } from './TrainerManagementScreen';
 
 type Props = { profile: UserProfile; onSignOut: () => void };
 
@@ -15,7 +16,9 @@ export function AdminDashboardScreen({ profile, onSignOut }: Props) {
   const [counts, setCounts] = useState({ users: 0, trainers: 0, learners: 0 });
   const [error, setError] = useState('');
   const [manageLearners, setManageLearners] = useState(false);
+  const [manageTrainers, setManageTrainers] = useState(false);
   if (manageLearners) return <LearnerManagementScreen />;
+  if (manageTrainers) return <TrainerManagementScreen />;
 
   useEffect(() => {
     let active = true;
@@ -59,6 +62,7 @@ export function AdminDashboardScreen({ profile, onSignOut }: Props) {
         <Text style={styles.metric}>Learners: {counts.learners}</Text>
       </AppCard>
       <AppButton label="Manage learners" onPress={() => setManageLearners(true)} />
+      <AppButton label="Manage trainers" onPress={() => setManageTrainers(true)} />
       <AppButton label="Sign out" variant="secondary" onPress={onSignOut} />
     </ScrollView>
   );
