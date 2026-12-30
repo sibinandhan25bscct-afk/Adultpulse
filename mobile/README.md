@@ -24,6 +24,13 @@ The UI uses shared tokens and reusable components:
 
 Use the tokens and components rather than hard-coded colors or spacing.
 
+## Startup flow
+
+The app displays an animated splash screen while checking the persisted
+Supabase session. Authenticated users resume in the dashboard. Users without a
+valid session receive the onboarding flow. The native splash configuration uses
+the AdultPulse logo and brand background.
+
 ## Setup
 
 ```powershell
