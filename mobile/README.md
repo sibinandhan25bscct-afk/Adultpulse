@@ -106,6 +106,12 @@ Role-based attendance, activity, and learning update notifications are stored
 in Supabase. Users can view their own notifications and mark unread items as
 read. Staff can create notifications subject to role-based RLS.
 
+## Reports and analysis
+
+Authorized administrators and trainers can filter attendance, learner progress,
+and centre performance reports by period, centre, and learner. Report charts
+show attendance, assessment, and activity completion percentages from Supabase.
+
 ## Learning activities
 
 Trainers can assign reading, writing, vocabulary, and numeracy activities.
