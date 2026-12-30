@@ -106,6 +106,12 @@ Role-based attendance, activity, and learning update notifications are stored
 in Supabase. Users can view their own notifications and mark unread items as
 read. Staff can create notifications subject to role-based RLS.
 
+## Learner profile
+
+Learners can view their personal details, recent attendance, and attendance
+summary. They may update only their name and phone number; email, status,
+ownership, and other restricted fields remain protected by Supabase RLS.
+
 ## Reports and analysis
 
 Authorized administrators and trainers can filter attendance, learner progress,

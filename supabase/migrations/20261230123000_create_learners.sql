@@ -27,3 +27,14 @@ for select
 using (
   email = (select email from auth.users where id = auth.uid())
 );
+
+create policy "Learners update permitted profile details"
+on public.learners
+for update
+using (
+  email = (select email from auth.users where id = auth.uid())
+)
+with check (
+  email = (select email from auth.users where id = auth.uid())
+  and status = (select status from public.learners where id = public.learners.id)
+);
