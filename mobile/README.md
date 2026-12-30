@@ -50,6 +50,12 @@ password visibility controls, and clear error feedback. Logout clears the
 Supabase session and returns the user to authentication. Dashboard content is
 selected from the secure profile role: administrator, trainer, or learner.
 
+## Learner management
+
+Administrators and trainers can add, view, edit, search, and filter learner
+profiles. Learner records are stored in Supabase and protected by row-level
+security; learner users can only read their matching learner record.
+
 ## Role-based dashboards
 
 The root navigator loads the authenticated user's profile and only renders the

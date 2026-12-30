@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { AppButton } from '../components/AppButton';
@@ -5,10 +6,14 @@ import { AppCard } from '../components/AppCard';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { palette, spacing, typography } from '../theme/tokens';
 import type { UserProfile } from '../types/profile';
+import { LearnerManagementScreen } from './LearnerManagementScreen';
 
 type Props = { profile: UserProfile; onSignOut: () => void };
 
 export function TrainerDashboardScreen({ profile, onSignOut }: Props) {
+  const [manageLearners, setManageLearners] = useState(false);
+  if (manageLearners) return <LearnerManagementScreen />;
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <ScreenHeader title="Trainer dashboard" subtitle={`Welcome back, ${profile.full_name}.`} />
@@ -16,6 +21,7 @@ export function TrainerDashboardScreen({ profile, onSignOut }: Props) {
         <Text style={styles.description}>Manage learner attendance, learning content, and progress.</Text>
         <Text style={styles.description}>Role: {profile.role}</Text>
       </AppCard>
+      <AppButton label="Manage learners" onPress={() => setManageLearners(true)} />
       <AppButton label="Sign out" variant="secondary" onPress={onSignOut} />
     </ScrollView>
   );
