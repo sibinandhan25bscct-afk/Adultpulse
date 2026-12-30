@@ -32,6 +32,17 @@ valid session receive a first-run welcome and onboarding flow covering attendanc
 literacy learning, progress monitoring, and notifications. Onboarding completion
 is stored locally, so returning users go directly to registration or sign-in.
 
+## Registration
+
+Registration validates full name, email, password length, and password
+confirmation. Learner and trainer roles are available during public signup.
+Administrator access must be assigned in Supabase and is never selectable by a
+public registrant.
+
+The `supabase/migrations` SQL creates the `profiles` table, auth trigger,
+role constraints, and row-level security policies. Apply the migration to the
+Supabase project before enabling registration.
+
 ## Setup
 
 ```powershell
