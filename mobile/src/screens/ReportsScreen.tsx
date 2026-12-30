@@ -7,6 +7,7 @@ import { AppInput } from '../components/AppInput';
 import { LoadingState } from '../components/LoadingState';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { getReportRows } from '../services/reports';
+import { previewReportPdf, shareReportPdf } from '../services/pdfReports';
 import { palette, radius, spacing, typography } from '../theme/tokens';
 import type { ReportPeriod, ReportRow } from '../types/report';
 
@@ -29,6 +30,7 @@ export function ReportsScreen() {
   const [learner, setLearner] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [pdfLoading, setPdfLoading] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -58,6 +60,30 @@ export function ReportsScreen() {
     };
   }, [rows]);
 
+  async function previewPdf() {
+    setPdfLoading(true);
+    setError('');
+    try {
+      await previewReportPdf(rows);
+    } catch {
+      setError('Unable to preview the PDF report.');
+    } finally {
+      setPdfLoading(false);
+    }
+  }
+
+  async function sharePdf() {
+    setPdfLoading(true);
+    setError('');
+    try {
+      await shareReportPdf(rows);
+    } catch {
+      setError('Unable to download or share the PDF report.');
+    } finally {
+      setPdfLoading(false);
+    }
+  }
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <ScreenHeader title="Reports and analysis" subtitle="Authorized attendance, progress, and centre performance." />
@@ -70,6 +96,13 @@ export function ReportsScreen() {
         <AppInput nativeID="report-centre" label="Centre" value={centre} onChangeText={setCentre} />
         <AppInput nativeID="report-learner" label="Learner" value={learner} onChangeText={setLearner} />
         <AppButton label="Apply filters" onPress={load} />
+      </AppCard>
+      <AppCard title="PDF report">
+        <Text style={styles.detail}>
+          Preview or share only the currently filtered, authorized records.
+        </Text>
+        <AppButton label="Preview PDF" loading={pdfLoading} disabled={!rows.length} onPress={previewPdf} />
+        <AppButton label="Download / share PDF" loading={pdfLoading} disabled={!rows.length} variant="secondary" onPress={sharePdf} />
       </AppCard>
       {loading ? <LoadingState label="Loading reports..." /> : (
         <>

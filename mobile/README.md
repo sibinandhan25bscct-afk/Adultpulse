@@ -112,6 +112,12 @@ Authorized administrators and trainers can filter attendance, learner progress,
 and centre performance reports by period, centre, and learner. Report charts
 show attendance, assessment, and activity completion percentages from Supabase.
 
+## PDF reports
+
+Authorized staff can preview, download, or share filtered PDF reports containing
+attendance, learner, centre, assessment, and activity summaries. PDF generation
+uses only the authorized filtered records and includes a confidentiality notice.
+
 ## Learning activities
 
 Trainers can assign reading, writing, vocabulary, and numeracy activities.
