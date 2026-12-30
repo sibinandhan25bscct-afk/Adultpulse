@@ -1,15 +1,26 @@
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { AppButton } from '../components/AppButton';
 import { AppCard } from '../components/AppCard';
 import { ScreenHeader } from '../components/ScreenHeader';
+import { getCurrentProfile } from '../services/profile';
 import { palette, spacing, typography } from '../theme/tokens';
+import type { UserProfile } from '../types/profile';
 
 type DashboardScreenProps = {
   onSignOut: () => void;
 };
 
 export function DashboardScreen({ onSignOut }: DashboardScreenProps) {
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+
+  useEffect(() => {
+    getCurrentProfile()
+      .then(setProfile)
+      .catch(() => setProfile(null));
+  }, []);
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <ScreenHeader
@@ -18,7 +29,9 @@ export function DashboardScreen({ onSignOut }: DashboardScreenProps) {
       />
       <AppCard title="Today">
         <Text style={styles.description}>
-          Your wellbeing overview and personalized activity will appear here.
+          {profile
+            ? `${profile.full_name} • ${profile.role}`
+            : 'Your personalized activity will appear here.'}
         </Text>
       </AppCard>
       <AppButton label="Sign out" variant="secondary" onPress={onSignOut} />

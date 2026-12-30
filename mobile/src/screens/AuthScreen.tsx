@@ -6,6 +6,7 @@ import { AppInput } from '../components/AppInput';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { supabase } from '../services/supabase';
 import { palette, spacing, typography } from '../theme/tokens';
+import type { AdultPulseRole } from '../types/profile';
 
 type AuthScreenProps = {
   mode: 'login' | 'register';
@@ -15,14 +16,42 @@ type AuthScreenProps = {
 export function AuthScreen({ mode, onSwitchMode }: AuthScreenProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [role, setRole] = useState<Exclude<AdultPulseRole, 'admin'>>('learner');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [validationError, setValidationError] = useState('');
+
+  function validate() {
+    if (mode === 'register' && fullName.trim().length < 2) {
+      return 'Enter your full name.';
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return 'Enter a valid email address.';
+    }
+    if (password.length < 8) {
+      return 'Password must be at least 8 characters.';
+    }
+    if (mode === 'register' && password !== confirmPassword) {
+      return 'Passwords do not match.';
+    }
+    return '';
+  }
 
   async function submit() {
     setLoading(true);
     setError('');
     setMessage('');
+    setValidationError('');
+
+    const inputError = validate();
+    if (inputError) {
+      setValidationError(inputError);
+      setLoading(false);
+      return;
+    }
 
     const result =
       mode === 'login'
@@ -33,6 +62,12 @@ export function AuthScreen({ mode, onSwitchMode }: AuthScreenProps) {
         : await supabase.auth.signUp({
             email: email.trim(),
             password,
+            options: {
+              data: {
+                full_name: fullName.trim(),
+                role,
+              },
+            },
           });
 
     setLoading(false);
@@ -57,6 +92,32 @@ export function AuthScreen({ mode, onSwitchMode }: AuthScreenProps) {
             : 'Register to begin using AdultPulse.'
         }
       />
+      {mode === 'register' ? (
+        <>
+          <AppInput
+            nativeID="full-name"
+            label="Full name"
+            value={fullName}
+            onChangeText={setFullName}
+            autoComplete="name"
+            placeholder="Enter your full name"
+          />
+          <Text style={styles.fieldLabel}>Account role</Text>
+          <View style={styles.roleRow}>
+            {(['learner', 'trainer'] as const).map((option) => (
+              <AppButton
+                key={option}
+                label={option === 'learner' ? 'Learner' : 'Trainer'}
+                variant={role === option ? 'primary' : 'secondary'}
+                onPress={() => setRole(option)}
+              />
+            ))}
+          </View>
+          <Text style={styles.hint}>
+            Administrator access is assigned securely by an existing administrator.
+          </Text>
+        </>
+      ) : null}
       <AppInput
         nativeID="email"
         label="Email"
@@ -77,12 +138,28 @@ export function AuthScreen({ mode, onSwitchMode }: AuthScreenProps) {
         secureTextEntry
         placeholder="Enter your password"
       />
+      {mode === 'register' ? (
+        <AppInput
+          nativeID="confirm-password"
+          label="Confirm password"
+          value={confirmPassword}
+          onChangeText={setConfirmPassword}
+          autoCapitalize="none"
+          secureTextEntry
+          placeholder="Re-enter your password"
+        />
+      ) : null}
+      {validationError ? <Text style={styles.error}>{validationError}</Text> : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {message ? <Text style={styles.message}>{message}</Text> : null}
       <AppButton
         label={mode === 'login' ? 'Sign in' : 'Register'}
         loading={loading}
-        disabled={!email.trim() || !password}
+        disabled={
+          !email.trim() ||
+          !password ||
+          (mode === 'register' && (!fullName.trim() || !confirmPassword))
+        }
         onPress={submit}
       />
       <AppButton
@@ -111,5 +188,17 @@ const styles = StyleSheet.create({
   message: {
     ...typography.body,
     color: palette.success,
+  },
+  fieldLabel: {
+    ...typography.label,
+    color: palette.text,
+  },
+  roleRow: {
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  hint: {
+    ...typography.caption,
+    color: palette.textMuted,
   },
 });
