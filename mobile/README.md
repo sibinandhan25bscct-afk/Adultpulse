@@ -69,6 +69,13 @@ Authorized trainers and administrators can mark learner attendance by session
 and date. Records are stored in Supabase, and a unique learner/session/date
 constraint prevents duplicates. Learners can read their own attendance records.
 
+## Real-time attendance
+
+Authorized devices subscribe to Supabase Realtime attendance changes and
+refresh the selected session. Connection interruptions are surfaced with safe
+automatic retry/re-subscription, while the unique database key prevents
+duplicate learner/session/date records.
+
 ## Learning centre management
 
 Administrators can create, edit, and view learning centres, including centre

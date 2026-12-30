@@ -6,7 +6,7 @@ import { AppCard } from '../components/AppCard';
 import { AppInput } from '../components/AppInput';
 import { LoadingState } from '../components/LoadingState';
 import { ScreenHeader } from '../components/ScreenHeader';
-import { saveAttendance } from '../services/attendance';
+import { listAttendanceForSession, saveAttendance, subscribeToAttendance } from '../services/attendance';
 import { listLearners } from '../services/learners';
 import { palette, spacing, typography } from '../theme/tokens';
 import type { AttendanceStatus } from '../types/attendance';
@@ -22,6 +22,8 @@ export function AttendanceScreen() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [realtimeState, setRealtimeState] = useState('Connecting...');
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     listLearners()
@@ -29,6 +31,47 @@ export function AttendanceScreen() {
       .catch(() => setError('Unable to load learners.'))
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    let unsubscribe: () => void = () => {};
+
+    function syncSession() {
+      if (!sessionName.trim()) return;
+      listAttendanceForSession(sessionName.trim(), sessionDate)
+        .then((records) => {
+          if (!active) return;
+          setStatus((current) => {
+            const next = { ...current };
+            records.forEach((record) => {
+              next[record.learner_id] = record.status;
+            });
+            return next;
+          });
+        })
+        .catch(() => setError('Unable to synchronize attendance.'));
+    }
+
+    unsubscribe = subscribeToAttendance(syncSession, (channelStatus) => {
+      if (!active) return;
+      if (channelStatus === 'SUBSCRIBED') {
+        setRealtimeState('Live synchronization active');
+        setError('');
+      } else if (channelStatus === 'CHANNEL_ERROR' || channelStatus === 'TIMED_OUT') {
+        setRealtimeState('Live synchronization interrupted');
+        setError('Connection interrupted. Retrying safely...');
+        setRetryCount((count) => count + 1);
+      } else {
+        setRealtimeState('Live synchronization disconnected');
+      }
+    });
+
+    syncSession();
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [sessionName, sessionDate, retryCount]);
 
   async function submit() {
     setSaving(true);
@@ -59,6 +102,7 @@ export function AttendanceScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <ScreenHeader title="Attendance" subtitle="Mark learners present or absent for a session." />
+      <Text style={styles.realtime}>{realtimeState}</Text>
       <AppCard title="Session details">
         <AppInput nativeID="session-name" label="Session name" value={sessionName} onChangeText={setSessionName} />
         <AppInput nativeID="session-date" label="Session date (YYYY-MM-DD)" value={sessionDate} onChangeText={setSessionDate} />
@@ -91,4 +135,5 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: spacing.sm },
   error: { ...typography.body, color: palette.error },
   message: { ...typography.body, color: palette.success },
+  realtime: { ...typography.caption, color: palette.primary },
 });

@@ -14,6 +14,8 @@ create table public.attendance_records (
 create unique index attendance_unique_session
 on public.attendance_records (learner_id, session_name, session_date);
 
+alter publication supabase_realtime add table public.attendance_records;
+
 alter table public.attendance_records enable row level security;
 
 create policy "Admins and trainers manage attendance"

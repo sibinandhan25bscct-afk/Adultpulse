@@ -33,3 +33,33 @@ export async function saveAttendance(input: AttendanceInput) {
 
   return data as AttendanceRecord;
 }
+
+export async function listAttendanceForSession(sessionName: string, sessionDate: string) {
+  const { data, error } = await supabase
+    .from('attendance_records')
+    .select('*')
+    .eq('session_name', sessionName)
+    .eq('session_date', sessionDate)
+    .order('created_at', { ascending: true });
+
+  if (error) throw error;
+  return data as AttendanceRecord[];
+}
+
+export function subscribeToAttendance(
+  onChange: () => void,
+  onStatus: (status: 'SUBSCRIBED' | 'TIMED_OUT' | 'CLOSED' | 'CHANNEL_ERROR') => void,
+) {
+  const channel = supabase
+    .channel('attendance-realtime')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'attendance_records' },
+      onChange,
+    )
+    .subscribe((status) => onStatus(status));
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}
