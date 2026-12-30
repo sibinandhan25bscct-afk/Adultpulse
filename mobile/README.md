@@ -63,6 +63,12 @@ Each assignment stores centre, learner responsibilities, assigned learner IDs,
 and active/inactive status. The trainer assignment table is protected by
 admin-only row-level security.
 
+## Learning centre management
+
+Administrators can create, edit, and view learning centres, including centre
+address and trainer/learner assignment IDs. Centre records are stored in
+Supabase and protected by admin-only row-level security.
+
 ## Role-based dashboards
 
 The root navigator loads the authenticated user's profile and only renders the

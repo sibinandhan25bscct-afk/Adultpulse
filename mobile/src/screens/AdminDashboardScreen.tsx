@@ -9,6 +9,7 @@ import { palette, spacing, typography } from '../theme/tokens';
 import type { UserProfile } from '../types/profile';
 import { LearnerManagementScreen } from './LearnerManagementScreen';
 import { TrainerManagementScreen } from './TrainerManagementScreen';
+import { LearningCentreManagementScreen } from './LearningCentreManagementScreen';
 
 type Props = { profile: UserProfile; onSignOut: () => void };
 
@@ -17,8 +18,10 @@ export function AdminDashboardScreen({ profile, onSignOut }: Props) {
   const [error, setError] = useState('');
   const [manageLearners, setManageLearners] = useState(false);
   const [manageTrainers, setManageTrainers] = useState(false);
+  const [manageCentres, setManageCentres] = useState(false);
   if (manageLearners) return <LearnerManagementScreen />;
   if (manageTrainers) return <TrainerManagementScreen />;
+  if (manageCentres) return <LearningCentreManagementScreen />;
 
   useEffect(() => {
     let active = true;
@@ -63,6 +66,7 @@ export function AdminDashboardScreen({ profile, onSignOut }: Props) {
       </AppCard>
       <AppButton label="Manage learners" onPress={() => setManageLearners(true)} />
       <AppButton label="Manage trainers" onPress={() => setManageTrainers(true)} />
+      <AppButton label="Manage learning centres" onPress={() => setManageCentres(true)} />
       <AppButton label="Sign out" variant="secondary" onPress={onSignOut} />
     </ScrollView>
   );
