@@ -68,11 +68,21 @@ export function RootNavigator() {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange(async (_event, session) => {
       if (active) {
         setIsAuthenticated(Boolean(session));
-        setProfileReady(Boolean(session));
-        if (!session) setProfile(null);
+        if (session) {
+          try {
+            setProfile(await getCurrentProfile());
+            setProfileReady(true);
+          } catch {
+            setProfile(null);
+            setProfileReady(false);
+          }
+        } else {
+          setProfile(null);
+          setProfileReady(false);
+        }
       }
     });
 
