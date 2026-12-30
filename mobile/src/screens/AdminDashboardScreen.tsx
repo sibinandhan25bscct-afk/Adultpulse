@@ -10,6 +10,7 @@ import type { UserProfile } from '../types/profile';
 import { LearnerManagementScreen } from './LearnerManagementScreen';
 import { TrainerManagementScreen } from './TrainerManagementScreen';
 import { LearningCentreManagementScreen } from './LearningCentreManagementScreen';
+import { AttendanceHistoryScreen } from './AttendanceHistoryScreen';
 
 type Props = { profile: UserProfile; onSignOut: () => void };
 
@@ -19,9 +20,11 @@ export function AdminDashboardScreen({ profile, onSignOut }: Props) {
   const [manageLearners, setManageLearners] = useState(false);
   const [manageTrainers, setManageTrainers] = useState(false);
   const [manageCentres, setManageCentres] = useState(false);
+  const [attendanceHistory, setAttendanceHistory] = useState(false);
   if (manageLearners) return <LearnerManagementScreen />;
   if (manageTrainers) return <TrainerManagementScreen />;
   if (manageCentres) return <LearningCentreManagementScreen />;
+  if (attendanceHistory) return <AttendanceHistoryScreen />;
 
   useEffect(() => {
     let active = true;
@@ -67,6 +70,7 @@ export function AdminDashboardScreen({ profile, onSignOut }: Props) {
       <AppButton label="Manage learners" onPress={() => setManageLearners(true)} />
       <AppButton label="Manage trainers" onPress={() => setManageTrainers(true)} />
       <AppButton label="Manage learning centres" onPress={() => setManageCentres(true)} />
+      <AppButton label="Attendance history" onPress={() => setAttendanceHistory(true)} />
       <AppButton label="Sign out" variant="secondary" onPress={onSignOut} />
     </ScrollView>
   );

@@ -76,6 +76,12 @@ refresh the selected session. Connection interruptions are surfaced with safe
 automatic retry/re-subscription, while the unique database key prevents
 duplicate learner/session/date records.
 
+## Attendance history
+
+Authorized administrators and trainers can filter attendance history by date,
+learner, centre, trainer, and status. The history view displays record totals,
+present/absent totals, and present percentage from Supabase records.
+
 ## Learning centre management
 
 Administrators can create, edit, and view learning centres, including centre
