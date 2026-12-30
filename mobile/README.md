@@ -136,6 +136,12 @@ The APK is distributed through Expo EAS. Install it only on the intended testing
 device, and verify the app icon, permissions, splash, authentication, and core
 navigation before production release.
 
+EAS preview build: https://expo.dev/accounts/sibinandhan07/projects/adultpulse/builds/c9e2204a-95dc-457e-9d1b-b0404fd44244
+
+The APK was built successfully and downloaded locally. Independent phone
+installation and runtime testing must be completed on the tester's Android
+device before production release.
+
 ## Learning activities
 
 Trainers can assign reading, writing, vocabulary, and numeracy activities.
