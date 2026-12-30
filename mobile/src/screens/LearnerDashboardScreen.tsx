@@ -7,12 +7,15 @@ import { ScreenHeader } from '../components/ScreenHeader';
 import { palette, spacing, typography } from '../theme/tokens';
 import type { UserProfile } from '../types/profile';
 import { LearningProgressScreen } from './LearningProgressScreen';
+import { LearnerActivitiesScreen } from './LearnerActivitiesScreen';
 
 type Props = { profile: UserProfile; onSignOut: () => void };
 
 export function LearnerDashboardScreen({ profile, onSignOut }: Props) {
   const [showProgress, setShowProgress] = useState(false);
+  const [showActivities, setShowActivities] = useState(false);
   if (showProgress) return <LearningProgressScreen />;
+  if (showActivities) return <LearnerActivitiesScreen />;
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -22,6 +25,7 @@ export function LearnerDashboardScreen({ profile, onSignOut }: Props) {
         <Text style={styles.description}>Role: {profile.role}</Text>
       </AppCard>
       <AppButton label="View my progress" onPress={() => setShowProgress(true)} />
+      <AppButton label="My learning activities" onPress={() => setShowActivities(true)} />
       <AppButton label="Sign out" variant="secondary" onPress={onSignOut} />
     </ScrollView>
   );

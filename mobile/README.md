@@ -94,6 +94,12 @@ Learners can view progress from authorized assessment scores and activity
 records. Progress indicators show latest assessment scores, overall average,
 activity completion rate, and recent activity.
 
+## Learning activities
+
+Trainers can assign reading, writing, vocabulary, and numeracy activities.
+Learners can complete assigned work and submit a 0–100 score. Supabase RLS
+keeps staff assignment access separate from learner completion access.
+
 ## Learning centre management
 
 Administrators can create, edit, and view learning centres, including centre
