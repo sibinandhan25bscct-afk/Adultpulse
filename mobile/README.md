@@ -100,6 +100,12 @@ Trainers can create learner goals and initial milestones. Learners can update
 goal progress, complete milestones, and unlock achievements at 100% progress.
 Goal and milestone access is protected by role-aware Supabase row-level security.
 
+## Notifications
+
+Role-based attendance, activity, and learning update notifications are stored
+in Supabase. Users can view their own notifications and mark unread items as
+read. Staff can create notifications subject to role-based RLS.
+
 ## Learning activities
 
 Trainers can assign reading, writing, vocabulary, and numeracy activities.

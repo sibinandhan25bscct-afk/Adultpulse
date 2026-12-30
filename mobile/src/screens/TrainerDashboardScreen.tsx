@@ -12,6 +12,7 @@ import { AttendanceHistoryScreen } from './AttendanceHistoryScreen';
 import { LiteracyAssessmentScreen } from './LiteracyAssessmentScreen';
 import { ActivityAssignmentScreen } from './ActivityAssignmentScreen';
 import { GoalsScreen } from './GoalsScreen';
+import { NotificationsScreen } from './NotificationsScreen';
 
 type Props = { profile: UserProfile; onSignOut: () => void };
 
@@ -22,12 +23,14 @@ export function TrainerDashboardScreen({ profile, onSignOut }: Props) {
   const [assessments, setAssessments] = useState(false);
   const [activities, setActivities] = useState(false);
   const [goals, setGoals] = useState(false);
+  const [notifications, setNotifications] = useState(false);
   if (manageLearners) return <LearnerManagementScreen />;
   if (attendance) return <AttendanceScreen />;
   if (attendanceHistory) return <AttendanceHistoryScreen />;
   if (assessments) return <LiteracyAssessmentScreen />;
   if (activities) return <ActivityAssignmentScreen />;
   if (goals) return <GoalsScreen trainerView />;
+  if (notifications) return <NotificationsScreen />;
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -42,6 +45,7 @@ export function TrainerDashboardScreen({ profile, onSignOut }: Props) {
       <AppButton label="Literacy assessments" onPress={() => setAssessments(true)} />
       <AppButton label="Assign learning activities" onPress={() => setActivities(true)} />
       <AppButton label="Manage learner goals" onPress={() => setGoals(true)} />
+      <AppButton label="Notifications" onPress={() => setNotifications(true)} />
       <AppButton label="Sign out" variant="secondary" onPress={onSignOut} />
     </ScrollView>
   );
