@@ -54,22 +54,29 @@ export function AuthScreen({ mode, onSwitchMode }: AuthScreenProps) {
       return;
     }
 
-    const result =
-      mode === 'login'
-        ? await supabase.auth.signInWithPassword({
-            email: email.trim(),
-            password,
-          })
-        : await supabase.auth.signUp({
-            email: email.trim(),
-            password,
-            options: {
-              data: {
-                full_name: fullName.trim(),
-                role,
+    let result;
+    try {
+      result =
+        mode === 'login'
+          ? await supabase.auth.signInWithPassword({
+              email: email.trim(),
+              password,
+            })
+          : await supabase.auth.signUp({
+              email: email.trim(),
+              password,
+              options: {
+                data: {
+                  full_name: fullName.trim(),
+                  role,
+                },
               },
-            },
-          });
+            });
+    } catch {
+      setLoading(false);
+      setError('Unable to connect to authentication. Check your connection and try again.');
+      return;
+    }
 
     setLoading(false);
     if (result.error) {

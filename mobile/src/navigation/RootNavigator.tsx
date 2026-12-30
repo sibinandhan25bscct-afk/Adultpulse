@@ -25,6 +25,16 @@ export type RootStackParamList = {
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const ONBOARDING_KEY = '@adultpulse/onboarding_completed';
+const STARTUP_TIMEOUT_MS = 8000;
+
+function withStartupTimeout<T>(promise: Promise<T>): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_resolve, reject) =>
+      setTimeout(() => reject(new Error('Startup session check timed out')), STARTUP_TIMEOUT_MS),
+    ),
+  ]);
+}
 
 export function RootNavigator() {
   const [isReady, setIsReady] = useState(false);
@@ -48,19 +58,41 @@ export function RootNavigator() {
         return;
       }
 
-      const { data, error } = await supabase.auth.getSession();
-      if (active) {
-        setIsAuthenticated(!error && Boolean(data.session));
-        if (data.session) {
-          const currentProfile = await getCurrentProfile();
-          setProfile(currentProfile);
-        }
-        setProfileReady(true);
-        if (!data.session) {
+      try {
+        const { data, error } = await withStartupTimeout(supabase.auth.getSession());
+        if (!active) return;
+
+        if (error || !data.session) {
+          setIsAuthenticated(false);
+          setProfile(null);
+          setProfileReady(false);
           const completed = await AsyncStorage.getItem(ONBOARDING_KEY);
           setFlow(completed === 'true' ? 'auth' : 'welcome');
+          setIsReady(true);
+          return;
         }
-        setIsReady(true);
+
+        setIsAuthenticated(true);
+        try {
+          const currentProfile = await withStartupTimeout(getCurrentProfile());
+          if (!active) return;
+          setProfile(currentProfile);
+          setProfileReady(Boolean(currentProfile));
+        } catch {
+          setProfile(null);
+          setProfileReady(false);
+          setIsAuthenticated(false);
+          await supabase.auth.signOut();
+        }
+      } catch {
+        if (!active) return;
+        setIsAuthenticated(false);
+        setProfile(null);
+        setProfileReady(false);
+        const completed = await AsyncStorage.getItem(ONBOARDING_KEY);
+        setFlow(completed === 'true' ? 'auth' : 'welcome');
+      } finally {
+        if (active) setIsReady(true);
       }
     }
 
@@ -68,17 +100,27 @@ export function RootNavigator() {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       if (active) {
         setIsAuthenticated(Boolean(session));
         if (session) {
-          try {
-            setProfile(await getCurrentProfile());
-            setProfileReady(true);
-          } catch {
-            setProfile(null);
-            setProfileReady(false);
-          }
+          setProfileReady(false);
+          setTimeout(async () => {
+            if (!active) return;
+            try {
+              const currentProfile = await withStartupTimeout(getCurrentProfile());
+              if (active) {
+                setProfile(currentProfile);
+                setProfileReady(Boolean(currentProfile));
+                setIsAuthenticated(Boolean(currentProfile));
+              }
+            } catch {
+              if (active) {
+                setProfile(null);
+                setProfileReady(false);
+              }
+            }
+          }, 0);
         } else {
           setProfile(null);
           setProfileReady(false);
