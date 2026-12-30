@@ -170,9 +170,32 @@ npm run typecheck
 npm start
 ```
 
-Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` in `.env`.
-The anon/public key is intended for client-side use; never use or commit a
-Supabase service-role key.
+Set `EXPO_PUBLIC_SUPABASE_URL` and
+`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env`. The publishable key is intended
+for client-side use; never use or commit a Supabase service-role/secret key.
+
+For projects using Supabase publishable keys, set:
+
+```text
+EXPO_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-public-key
+```
+
+Use the project URL only (not the `/rest/v1/` URL). Restart Expo after changing
+`.env`. The app accepts the publishable key and the legacy
+`EXPO_PUBLIC_SUPABASE_ANON_KEY` name as a compatibility fallback.
+
+To test locally:
+
+```powershell
+npx expo start -c
+npm run typecheck
+npx expo export --platform android --output-dir dist/android
+```
+
+Supabase Auth settings should be reachable from the configured project. Database
+tables must exist before app features work; apply the SQL migrations in
+`supabase/migrations` to the target project.
 
 ## Validation
 

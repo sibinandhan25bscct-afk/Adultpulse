@@ -9,7 +9,7 @@ if (!isSupabaseConfigured) {
 
 export const supabase = createClient(
   env.supabaseUrl ?? 'https://placeholder.supabase.co',
-  env.supabaseAnonKey ?? 'placeholder',
+  env.supabasePublishableKey ?? 'placeholder',
   {
     auth: {
       storage: AsyncStorage,
