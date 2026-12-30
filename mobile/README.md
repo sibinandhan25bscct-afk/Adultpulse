@@ -43,6 +43,13 @@ The `supabase/migrations` SQL creates the `profiles` table, auth trigger,
 role constraints, and row-level security policies. Apply the migration to the
 Supabase project before enabling registration.
 
+## Authentication
+
+Email login uses Supabase Auth with persisted sessions, input validation,
+password visibility controls, and clear error feedback. Logout clears the
+Supabase session and returns the user to authentication. Dashboard content is
+selected from the secure profile role: administrator, trainer, or learner.
+
 ## Setup
 
 ```powershell

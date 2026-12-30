@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '../components/AppButton';
 import { AppInput } from '../components/AppInput';
@@ -23,6 +23,7 @@ export function AuthScreen({ mode, onSwitchMode }: AuthScreenProps) {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [validationError, setValidationError] = useState('');
+  const [passwordVisible, setPasswordVisible] = useState(false);
 
   function validate() {
     if (mode === 'register' && fullName.trim().length < 2) {
@@ -135,9 +136,19 @@ export function AuthScreen({ mode, onSwitchMode }: AuthScreenProps) {
         onChangeText={setPassword}
         autoCapitalize="none"
         autoComplete="password"
-        secureTextEntry
+        secureTextEntry={!passwordVisible}
         placeholder="Enter your password"
       />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={passwordVisible ? 'Hide password' : 'Show password'}
+        onPress={() => setPasswordVisible((visible) => !visible)}
+        style={styles.visibilityButton}
+      >
+        <Text style={styles.visibilityText}>
+          {passwordVisible ? 'Hide password' : 'Show password'}
+        </Text>
+      </Pressable>
       {mode === 'register' ? (
         <AppInput
           nativeID="confirm-password"
@@ -200,5 +211,12 @@ const styles = StyleSheet.create({
   hint: {
     ...typography.caption,
     color: palette.textMuted,
+  },
+  visibilityButton: {
+    alignSelf: 'flex-end',
+  },
+  visibilityText: {
+    ...typography.label,
+    color: palette.primary,
   },
 });

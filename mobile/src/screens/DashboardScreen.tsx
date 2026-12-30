@@ -7,9 +7,28 @@ import { ScreenHeader } from '../components/ScreenHeader';
 import { getCurrentProfile } from '../services/profile';
 import { palette, spacing, typography } from '../theme/tokens';
 import type { UserProfile } from '../types/profile';
+import type { AdultPulseRole } from '../types/profile';
 
 type DashboardScreenProps = {
   onSignOut: () => void;
+};
+
+const dashboardCopy: Record<
+  AdultPulseRole,
+  { title: string; description: string }
+> = {
+  admin: {
+    title: 'Administrator dashboard',
+    description: 'Manage users, roles, attendance, learning activity, and system updates.',
+  },
+  trainer: {
+    title: 'Trainer dashboard',
+    description: 'Manage learner attendance, learning content, and progress monitoring.',
+  },
+  learner: {
+    title: 'Learner dashboard',
+    description: 'Continue your learning, review progress, and receive helpful reminders.',
+  },
 };
 
 export function DashboardScreen({ onSignOut }: DashboardScreenProps) {
@@ -21,17 +40,18 @@ export function DashboardScreen({ onSignOut }: DashboardScreenProps) {
       .catch(() => setProfile(null));
   }, []);
 
+  const role = profile?.role ?? 'learner';
+  const copy = dashboardCopy[role];
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <ScreenHeader
-        title="Your dashboard"
-        subtitle="Welcome back. This is your secure AdultPulse space."
+        title={copy.title}
+        subtitle={`Welcome back, ${profile?.full_name ?? 'AdultPulse user'}.`}
       />
       <AppCard title="Today">
         <Text style={styles.description}>
-          {profile
-            ? `${profile.full_name} • ${profile.role}`
-            : 'Your personalized activity will appear here.'}
+          {copy.description}
         </Text>
       </AppCard>
       <AppButton label="Sign out" variant="secondary" onPress={onSignOut} />

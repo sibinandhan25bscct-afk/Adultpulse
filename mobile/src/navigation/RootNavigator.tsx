@@ -4,6 +4,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { isSupabaseConfigured } from '../config/env';
+import { getCurrentProfile } from '../services/profile';
 import { AuthScreen } from '../screens/AuthScreen';
 import { DashboardScreen } from '../screens/DashboardScreen';
 import { OnboardingScreen } from '../screens/OnboardingScreen';
@@ -27,6 +28,7 @@ export function RootNavigator() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [flow, setFlow] = useState<'welcome' | 'onboarding' | 'auth'>('auth');
+  const [profileReady, setProfileReady] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -45,6 +47,10 @@ export function RootNavigator() {
       const { data, error } = await supabase.auth.getSession();
       if (active) {
         setIsAuthenticated(!error && Boolean(data.session));
+        if (data.session) {
+          await getCurrentProfile();
+        }
+        setProfileReady(true);
         if (!data.session) {
           const completed = await AsyncStorage.getItem(ONBOARDING_KEY);
           setFlow(completed === 'true' ? 'auth' : 'welcome');
@@ -60,6 +66,7 @@ export function RootNavigator() {
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (active) {
         setIsAuthenticated(Boolean(session));
+        setProfileReady(Boolean(session));
       }
     });
 
@@ -69,7 +76,7 @@ export function RootNavigator() {
     };
   }, []);
 
-  if (!isReady) {
+  if (!isReady || (isAuthenticated && !profileReady)) {
     return <SplashScreen />;
   }
 
