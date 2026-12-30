@@ -8,14 +8,17 @@ import { palette, spacing, typography } from '../theme/tokens';
 import type { UserProfile } from '../types/profile';
 import { LearningProgressScreen } from './LearningProgressScreen';
 import { LearnerActivitiesScreen } from './LearnerActivitiesScreen';
+import { GoalsScreen } from './GoalsScreen';
 
 type Props = { profile: UserProfile; onSignOut: () => void };
 
 export function LearnerDashboardScreen({ profile, onSignOut }: Props) {
   const [showProgress, setShowProgress] = useState(false);
   const [showActivities, setShowActivities] = useState(false);
+  const [showGoals, setShowGoals] = useState(false);
   if (showProgress) return <LearningProgressScreen />;
   if (showActivities) return <LearnerActivitiesScreen />;
+  if (showGoals) return <GoalsScreen />;
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -26,6 +29,7 @@ export function LearnerDashboardScreen({ profile, onSignOut }: Props) {
       </AppCard>
       <AppButton label="View my progress" onPress={() => setShowProgress(true)} />
       <AppButton label="My learning activities" onPress={() => setShowActivities(true)} />
+      <AppButton label="My goals and achievements" onPress={() => setShowGoals(true)} />
       <AppButton label="Sign out" variant="secondary" onPress={onSignOut} />
     </ScrollView>
   );
