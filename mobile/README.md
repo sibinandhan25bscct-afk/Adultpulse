@@ -82,6 +82,12 @@ Authorized administrators and trainers can filter attendance history by date,
 learner, centre, trainer, and status. The history view displays record totals,
 present/absent totals, and present percentage from Supabase records.
 
+## Literacy assessment
+
+Authorized trainers and administrators can record reading, writing, and basic-
+skills scores with an assessment date and notes. Previous learner assessments
+are loaded from Supabase and learners can read their own results.
+
 ## Learning centre management
 
 Administrators can create, edit, and view learning centres, including centre
