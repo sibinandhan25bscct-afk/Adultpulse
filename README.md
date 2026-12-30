@@ -1,0 +1,32 @@
+# AdultPulse
+
+AdultPulse is being built as an Expo React Native app with TypeScript.
+
+## Mobile app
+
+The mobile project is in [`mobile`](./mobile).
+
+```powershell
+cd mobile
+npm install
+Copy-Item .env.example .env
+npm run typecheck
+npm run android
+npm run ios
+```
+
+Add your Supabase project URL and anonymous/public key to `mobile/.env`:
+
+```text
+EXPO_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-public-key
+```
+
+Never add a Supabase service-role key to this app or commit `.env`.
+
+### Android verification
+
+Android launch requires Android SDK Platform-Tools (including `adb`) and either an
+available emulator or a connected Android device. This setup was type-checked and
+exported as an Android bundle. The current environment could not launch the app
+because ADB/Android SDK Platform-Tools is unavailable.
