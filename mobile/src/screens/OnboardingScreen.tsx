@@ -7,19 +7,27 @@ import { ScreenHeader } from '../components/ScreenHeader';
 import { palette, spacing, typography } from '../theme/tokens';
 
 type OnboardingScreenProps = {
-  onContinue: () => void;
+  onComplete: () => void;
 };
 
-export function OnboardingScreen({ onContinue }: OnboardingScreenProps) {
+export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
   const [step, setStep] = useState(0);
   const steps = [
     {
-      title: 'Welcome to AdultPulse',
-      description: 'A calm, private place to track wellbeing and stay in control.',
+      title: 'Attendance taking',
+      description: 'Record attendance quickly and keep reliable participation records.',
     },
     {
-      title: 'Build a healthy routine',
-      description: 'Use simple check-ins and supportive insights to keep moving forward.',
+      title: 'Literacy learning',
+      description: 'Explore guided learning activities designed to build confidence and skills.',
+    },
+    {
+      title: 'Progress monitoring',
+      description: 'View clear progress over time and celebrate meaningful milestones.',
+    },
+    {
+      title: 'Notifications',
+      description: 'Receive helpful reminders and updates, while keeping control of alerts.',
     },
   ];
 
@@ -31,8 +39,8 @@ export function OnboardingScreen({ onContinue }: OnboardingScreenProps) {
       contentContainerStyle={styles.content}
     >
       <ScreenHeader
-        title="Get started"
-        subtitle="A few moments to make AdultPulse yours."
+        title="How AdultPulse helps"
+        subtitle="Take a quick tour of the key features."
       />
       <View style={styles.progressRow} accessibilityLabel={`Step ${step + 1} of ${steps.length}`}>
         {steps.map((item, index) => (
@@ -49,7 +57,7 @@ export function OnboardingScreen({ onContinue }: OnboardingScreenProps) {
         label={step === steps.length - 1 ? 'Continue' : 'Next'}
         onPress={() => {
           if (step === steps.length - 1) {
-            onContinue();
+            onComplete();
           } else {
             setStep((value) => value + 1);
           }

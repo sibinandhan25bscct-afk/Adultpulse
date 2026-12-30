@@ -7,24 +7,39 @@ import { ScreenHeader } from '../components/ScreenHeader';
 import { supabase } from '../services/supabase';
 import { palette, spacing, typography } from '../theme/tokens';
 
-export function AuthScreen() {
+type AuthScreenProps = {
+  mode: 'login' | 'register';
+  onSwitchMode: () => void;
+};
+
+export function AuthScreen({ mode, onSwitchMode }: AuthScreenProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
 
-  async function signIn() {
+  async function submit() {
     setLoading(true);
     setError('');
+    setMessage('');
 
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
+    const result =
+      mode === 'login'
+        ? await supabase.auth.signInWithPassword({
+            email: email.trim(),
+            password,
+          })
+        : await supabase.auth.signUp({
+            email: email.trim(),
+            password,
+          });
 
     setLoading(false);
-    if (signInError) {
-      setError(signInError.message);
+    if (result.error) {
+      setError(result.error.message);
+    } else if (mode === 'register') {
+      setMessage('Registration submitted. Check your email to confirm your account.');
     }
   }
 
@@ -35,8 +50,12 @@ export function AuthScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <ScreenHeader
-        title="Sign in"
-        subtitle="Use your AdultPulse account to continue."
+        title={mode === 'login' ? 'Welcome back' : 'Create your account'}
+        subtitle={
+          mode === 'login'
+            ? 'Sign in to continue to AdultPulse.'
+            : 'Register to begin using AdultPulse.'
+        }
       />
       <AppInput
         nativeID="email"
@@ -59,11 +78,17 @@ export function AuthScreen() {
         placeholder="Enter your password"
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
+      {message ? <Text style={styles.message}>{message}</Text> : null}
       <AppButton
-        label="Sign in"
+        label={mode === 'login' ? 'Sign in' : 'Register'}
         loading={loading}
         disabled={!email.trim() || !password}
-        onPress={signIn}
+        onPress={submit}
+      />
+      <AppButton
+        label={mode === 'login' ? 'Create an account' : 'Already have an account? Sign in'}
+        variant="secondary"
+        onPress={onSwitchMode}
       />
     </ScrollView>
   );
@@ -82,5 +107,9 @@ const styles = StyleSheet.create({
   error: {
     ...typography.body,
     color: palette.error,
+  },
+  message: {
+    ...typography.body,
+    color: palette.success,
   },
 });

@@ -28,8 +28,9 @@ Use the tokens and components rather than hard-coded colors or spacing.
 
 The app displays an animated splash screen while checking the persisted
 Supabase session. Authenticated users resume in the dashboard. Users without a
-valid session receive the onboarding flow. The native splash configuration uses
-the AdultPulse logo and brand background.
+valid session receive a first-run welcome and onboarding flow covering attendance,
+literacy learning, progress monitoring, and notifications. Onboarding completion
+is stored locally, so returning users go directly to registration or sign-in.
 
 ## Setup
 
