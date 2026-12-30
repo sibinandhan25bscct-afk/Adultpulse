@@ -124,6 +124,18 @@ Authorized staff can preview, download, or share filtered PDF reports containing
 attendance, learner, centre, assessment, and activity summaries. PDF generation
 uses only the authorized filtered records and includes a confidentiality notice.
 
+## Android APK
+
+The internal preview profile builds an installable APK for Android testing:
+
+```powershell
+npx eas build --platform android --profile preview
+```
+
+The APK is distributed through Expo EAS. Install it only on the intended testing
+device, and verify the app icon, permissions, splash, authentication, and core
+navigation before production release.
+
 ## Learning activities
 
 Trainers can assign reading, writing, vocabulary, and numeracy activities.
