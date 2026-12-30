@@ -7,12 +7,15 @@ import { ScreenHeader } from '../components/ScreenHeader';
 import { palette, spacing, typography } from '../theme/tokens';
 import type { UserProfile } from '../types/profile';
 import { LearnerManagementScreen } from './LearnerManagementScreen';
+import { AttendanceScreen } from './AttendanceScreen';
 
 type Props = { profile: UserProfile; onSignOut: () => void };
 
 export function TrainerDashboardScreen({ profile, onSignOut }: Props) {
   const [manageLearners, setManageLearners] = useState(false);
+  const [attendance, setAttendance] = useState(false);
   if (manageLearners) return <LearnerManagementScreen />;
+  if (attendance) return <AttendanceScreen />;
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -22,6 +25,7 @@ export function TrainerDashboardScreen({ profile, onSignOut }: Props) {
         <Text style={styles.description}>Role: {profile.role}</Text>
       </AppCard>
       <AppButton label="Manage learners" onPress={() => setManageLearners(true)} />
+      <AppButton label="Mark attendance" onPress={() => setAttendance(true)} />
       <AppButton label="Sign out" variant="secondary" onPress={onSignOut} />
     </ScrollView>
   );

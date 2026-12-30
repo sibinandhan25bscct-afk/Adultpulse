@@ -63,6 +63,12 @@ Each assignment stores centre, learner responsibilities, assigned learner IDs,
 and active/inactive status. The trainer assignment table is protected by
 admin-only row-level security.
 
+## Attendance management
+
+Authorized trainers and administrators can mark learner attendance by session
+and date. Records are stored in Supabase, and a unique learner/session/date
+constraint prevents duplicates. Learners can read their own attendance records.
+
 ## Learning centre management
 
 Administrators can create, edit, and view learning centres, including centre
