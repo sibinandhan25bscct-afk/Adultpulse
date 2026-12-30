@@ -10,6 +10,7 @@ import {
   addMilestone,
   completeMilestone,
   createGoal,
+  getCurrentLearnerId,
   listLearnerGoals,
   listLearners,
   updateGoalProgress,
@@ -50,6 +51,20 @@ export function GoalsScreen({ trainerView = false }: GoalsScreenProps) {
       listLearners()
         .then(setLearners)
         .catch(() => setError('Unable to load learners.'));
+    } else {
+      getCurrentLearnerId()
+        .then((id) => {
+          if (id) {
+            setLearnerId(id);
+            loadGoals(id);
+          } else {
+            setLoading(false);
+          }
+        })
+        .catch(() => {
+          setError('Unable to load learner goals.');
+          setLoading(false);
+        });
     }
   }, [trainerView]);
 

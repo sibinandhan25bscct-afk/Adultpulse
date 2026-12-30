@@ -30,6 +30,21 @@ export async function listLearners() {
   return data as Array<{ id: string; full_name: string }>;
 }
 
+export async function getCurrentLearnerId() {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user?.email) return null;
+
+  const { data, error } = await supabase
+    .from('learners')
+    .select('id')
+    .ilike('email', user.email)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.id ?? null;
+}
+
 export async function createGoal(input: GoalInput) {
   const {
     data: { user },
