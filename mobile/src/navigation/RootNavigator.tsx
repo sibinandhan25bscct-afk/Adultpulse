@@ -3,6 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { isSupabaseConfigured } from '../config/env';
+import { AuthScreen } from '../screens/AuthScreen';
 import { DashboardScreen } from '../screens/DashboardScreen';
 import { OnboardingScreen } from '../screens/OnboardingScreen';
 import { SplashScreen } from '../screens/SplashScreen';
@@ -12,6 +13,7 @@ import { palette } from '../theme/tokens';
 export type RootStackParamList = {
   Splash: undefined;
   Onboarding: undefined;
+  Auth: undefined;
   Dashboard: undefined;
 };
 
@@ -20,6 +22,7 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 export function RootNavigator() {
   const [isReady, setIsReady] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -86,10 +89,19 @@ export function RootNavigator() {
           </Stack.Screen>
         ) : (
           <Stack.Screen
-            name="Onboarding"
-            options={{ title: 'Welcome', headerBackVisible: false }}
+            name={showAuth ? 'Auth' : 'Onboarding'}
+            options={{
+              title: showAuth ? 'Sign in' : 'Welcome',
+              headerBackVisible: false,
+            }}
           >
-            {() => <OnboardingScreen onContinue={() => undefined} />}
+            {() =>
+              showAuth ? (
+                <AuthScreen />
+              ) : (
+                <OnboardingScreen onContinue={() => setShowAuth(true)} />
+              )
+            }
           </Stack.Screen>
         )}
       </Stack.Navigator>

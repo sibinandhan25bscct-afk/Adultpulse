@@ -46,7 +46,7 @@ export function OnboardingScreen({ onContinue }: OnboardingScreenProps) {
         <Text style={styles.description}>{current.description}</Text>
       </AppCard>
       <AppButton
-        label={step === steps.length - 1 ? 'Continue to sign in' : 'Next'}
+        label={step === steps.length - 1 ? 'Continue' : 'Next'}
         onPress={() => {
           if (step === steps.length - 1) {
             onContinue();
